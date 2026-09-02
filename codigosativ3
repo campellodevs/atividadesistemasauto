@@ -1,0 +1,70 @@
+#include <DHT.h>
+
+const int BTN = 2;
+const int LED = 8;
+const int POT = A0;
+
+#define DHTPIN 4
+#define DHTTYPE DHT22
+
+DHT dht(DHTPIN, DHTTYPE);
+
+void setup() {
+  pinMode(BTN, INPUT_PULLUP);
+  pinMode(LED, OUTPUT);
+
+  Serial.begin(9600);
+  dht.begin();
+}
+
+void loop() {
+
+  // BOTAO E LED
+  bool pressionado = digitalRead(BTN) == LOW;
+  digitalWrite(LED, pressionado);
+
+  // POTENCIOMETRO
+  int bruto = analogRead(POT);
+
+  // TEMPERATURA
+  float temperatura = dht.readTemperature();
+
+  // MOSTRA OS VALORES
+  Serial.print("Pot: ");
+  Serial.print(bruto);
+
+  Serial.print(" | Temp: ");
+
+  if (isnan(temperatura)) {
+    Serial.print("INVALIDA");
+  } else {
+    Serial.print(temperatura);
+    Serial.print(" C");
+  }
+
+  Serial.print(" | Botao: ");
+
+  if (pressionado) {
+    Serial.print("PRESSIONADO");
+  } else {
+    Serial.print("LIBERADO");
+  }
+
+  // ESTADO GERAL
+  Serial.print(" | Estado: ");
+
+  if (isnan(temperatura)) {
+    Serial.println("FALHA DE SENSOR");
+  }
+  else if (temperatura >= 40 || bruto >= 750) {
+    Serial.println("ALARME");
+  }
+  else if (temperatura >= 30 || bruto >= 400) {
+    Serial.println("ATENCAO");
+  }
+  else {
+    Serial.println("NORMAL");
+  }
+
+  delay(200);
+}
